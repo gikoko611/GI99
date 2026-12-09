@@ -44,8 +44,13 @@ jobs:
             zip -q -d "$APK" assets/runtime/rootfs.tar.xz
           fi
           mkdir -p dist
+          keytool -genkeypair -v \
+            -keystore "$RUNNER_TEMP/gi99-armv7-debug.keystore" \
+            -storepass android -keypass android \
+            -alias androiddebugkey -dname "CN=Android Debug,O=Android,C=US" \
+            -keyalg RSA -keysize 2048 -validity 10000
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign \
-            --ks "$HOME/.android/debug.keystore" \
+            --ks "$RUNNER_TEMP/gi99-armv7-debug.keystore" \
             --ks-pass pass:android \
             --ks-key-alias androiddebugkey \
             --key-pass pass:android \
