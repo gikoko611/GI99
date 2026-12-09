@@ -40,8 +40,8 @@ android {
     }
 
     // 发布用的包(perf、release)按架构再出一份:除了全架构包,另出只带 arm64-v8a 原生库的小包。
-    // 两个包代码、资源、版本号、签名都一样,只差 lib/ 下的其他架构;各自是完整 APK,不是一起安装的拆分包。
-    // 产物:app-universal-<类型>.apk、app-arm64-v8a-<类型>.apk。拆分对所有构建类型生效,
+    // 各 ABI 包是完整 APK,不是一起安装的拆分包;universal 同时带 arm64 与 ARMv7 兼容启动桩。
+    // 产物:app-universal-<类型>.apk、app-arm64-v8a-<类型>.apk、app-armeabi-v7a-<类型>.apk。拆分对所有构建类型生效,
     // 所以只在这次构建要出 perf/release 包时打开,单独构建调试包时产物仍是 app-debug.apk。
     splits {
         abi {
