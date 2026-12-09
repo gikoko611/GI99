@@ -26,6 +26,13 @@ android {
         // 关于页版本号后的 Beta 标记;出正式版时改成 false
         buildConfigField("boolean", "BETA", "true")
         buildConfigField("boolean", "ADB_LOGS", "false")
+        // ARMv7 compatibility build: cloud/chat features remain enabled; the ARM64-only
+        // bundled Linux sandbox is deliberately omitted and reports unsupported at runtime.
+        val armv7Compat = providers.gradleProperty("armV7Compat").orNull == "true"
+        buildConfigField("boolean", "ARMV7_COMPAT", armv7Compat.toString())
+        if (armv7Compat) {
+            ndk { abiFilters += "armeabi-v7a" }
+        }
     }
 
     // 沙箱程序只有 arm64 版本(jniLibs/arm64-v8a);APK 不限 ABI,别的设备照常安装、显示「此设备不支持沙箱」。
