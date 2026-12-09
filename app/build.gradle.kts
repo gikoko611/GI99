@@ -28,7 +28,7 @@ android {
         buildConfigField("boolean", "ADB_LOGS", "false")
     }
 
-    // 沙箱程序只有 arm64 版本(jniLibs/arm64-v8a);APK 不限 ABI,别的设备照常安装、显示「此设备不支持沙箱」。
+    // ARM64 设备使用原生 Linux 沙箱；ARMv7 APK 带兼容启动桩，安装后保留 AI/网络/文件等非沙箱能力。
     // 沙箱程序要从 nativeLibraryDir 直接执行,安装时必须解到磁盘
     packaging {
         jniLibs {
@@ -47,7 +47,7 @@ android {
         abi {
             isEnable = gradle.startParameter.taskNames.any { Regex("(?i)(perf|release)").containsMatchIn(it) }
             reset()
-            include("arm64-v8a")
+            include("arm64-v8a", "armeabi-v7a")
             isUniversalApk = true
         }
     }
