@@ -44,6 +44,53 @@ jobs:
             echo "ARM64 native libraries unexpectedly present in ARMv7 APK" >&2
             exit 1
           fi
+          if unzip -Z1 "$APK" | grep -q '^assets/runtime/rootfs.tar.xz          mkdir -p dist
+          cp "$APK" dist/GI99-Android10-ARMv7.apk
+          sha256sum dist/GI99-Android10-ARMv7.apk > dist/SHA256SUMS.txt
+          {
+            echo "## GI99 Redmi 9A ARMv7 compatibility build"
+            echo "- App label: GI99"
+            echo "- Minimum Android: 10 (API 29)"
+            echo "- ABI target: armeabi-v7a"
+            echo "- ARM64-only Linux sandbox and offline speech native runtime are not included."
+            echo "- Cloud AI, model/API settings, app UI and non-native features are retained, subject to device/API permissions."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GI99-Android10-ARMv7
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+; then
+            echo "ARM64-only sandbox rootfs unexpectedly present in ARMv7 APK" >&2
+            exit 1
+          fi
+          if unzip -Z1 "$APK" | grep -Eq '^lib/.*/libsherpa-onnx.*\.so$|^lib/.*/libonnxruntime.*\.so          mkdir -p dist
+          cp "$APK" dist/GI99-Android10-ARMv7.apk
+          sha256sum dist/GI99-Android10-ARMv7.apk > dist/SHA256SUMS.txt
+          {
+            echo "## GI99 Redmi 9A ARMv7 compatibility build"
+            echo "- App label: GI99"
+            echo "- Minimum Android: 10 (API 29)"
+            echo "- ABI target: armeabi-v7a"
+            echo "- ARM64-only Linux sandbox and offline speech native runtime are not included."
+            echo "- Cloud AI, model/API settings, app UI and non-native features are retained, subject to device/API permissions."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GI99-Android10-ARMv7
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+; then
+            echo "Unsupported sherpa/onnx native libraries unexpectedly present in ARMv7 APK" >&2
+            exit 1
+          fi
+          echo "APK size breakdown (largest entries):" >> "$GITHUB_STEP_SUMMARY"
+          unzip -l "$APK" | sort -k1,1nr | head -20 >> "$GITHUB_STEP_SUMMARY"
+          ls -lh "$APK" | tee -a "$GITHUB_STEP_SUMMARY"
           mkdir -p dist
           cp "$APK" dist/GI99-Android10-ARMv7.apk
           sha256sum dist/GI99-Android10-ARMv7.apk > dist/SHA256SUMS.txt
