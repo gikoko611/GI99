@@ -32,6 +32,9 @@ android {
         buildConfigField("boolean", "ARMV7_COMPAT", armv7Compat.toString())
         if (armv7Compat) {
             ndk { abiFilters += "armeabi-v7a" }
+            // Redmi 9A ARMv7 is already marked sandbox-unsupported by SandboxState
+            // (the bundled Linux runtime is arm64-only), so do not ship its 58 MB rootfs.
+            sourceSets.getByName("main").assets.exclude("runtime/rootfs.tar.xz")
         }
     }
 
@@ -43,6 +46,11 @@ android {
             // 离线识别(sherpa-onnx AAR)只用 arm64-v8a;AAR 里另外几种架构的库不打进 APK,别的设备显示「此设备不支持离线识别」。
             // 按文件名前缀排除(以后版本多出的 sherpa/onnxruntime 库也排除);不整目录排除,ML Kit 等别的库这些架构照常带
             excludes += listOf("armeabi-v7a", "x86", "x86_64").flatMap { abi -> listOf("lib/$abi/libsherpa-onnx*.so", "lib/$abi/libonnxruntime*.so") }
+            // The on-device sherpa backend explicitly requires arm64-v8a; omit its native payload
+            // from ARMv7 builds while retaining the shared Kotlin/Java API for graceful unsupported handling.
+            if (providers.gradleProperty("armV7Compat").orNull == "true") {
+                excludes += listOf("lib/arm64-v8a/libsherpa-onnx*.so", "lib/arm64-v8a/libonnxruntime*.so")
+            }
         }
     }
 
