@@ -2,6 +2,8 @@ name: GI99 Redmi 9A APK
 
 # Build a dev APK from any branch on demand (Actions › Mika Dev APK › Run workflow).
 on:
+  push:
+    branches: [gi99-redmi9a-armv7-hybrid]
   workflow_dispatch:
 
 permissions:
