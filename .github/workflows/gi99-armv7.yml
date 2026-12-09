@@ -1,6 +1,8 @@
 name: GI99 Redmi 9A ARMv7 APK
 
 on:
+  push:
+    branches: [redmi9a-armv7-hybrid]
   workflow_dispatch:
 
 permissions:
