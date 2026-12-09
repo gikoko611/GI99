@@ -32,9 +32,6 @@ android {
         buildConfigField("boolean", "ARMV7_COMPAT", armv7Compat.toString())
         if (armv7Compat) {
             ndk { abiFilters += "armeabi-v7a" }
-            // Redmi 9A ARMv7 is already marked sandbox-unsupported by SandboxState
-            // (the bundled Linux runtime is arm64-only), so do not ship its 58 MB rootfs.
-            sourceSets.getByName("main").assets.exclude("runtime/rootfs.tar.xz")
         }
     }
 
@@ -75,6 +72,10 @@ android {
             "!.svn", "!.git", "!.ds_store", "!*.scc", ".*", "<dir>_*", "!CVS", "!thumbs.db", "!picasa.ini", "!*~",
             "!test.html",
         )
+        // AAPT asset ignore pattern: omit the ARM64-only sandbox archive from ARMv7 APKs.
+        if (providers.gradleProperty("armV7Compat").orNull == "true") {
+            ignoreAssetsPatterns += "runtime/rootfs.tar.xz"
+        }
     }
 
     compileOptions {
