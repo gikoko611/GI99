@@ -32,14 +32,34 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Run unit tests and build ARMv7 APK
         run: ./gradlew :app:testDebugUnitTest :app:assembleDebug -ParmV7Compat=true --stacktrace
-      - name: Verify APK ABI, omitted payloads, and report size
+      - name: Remove ARM64-only sandbox payload and sign ARMv7 APK
         shell: bash
         run: |
           set -euo pipefail
           APK=app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
+          # AAPT ignoreAssetsPatterns does not reliably omit this nested asset.
+          # Remove only from this ARMv7 build output; the source archive remains intact.
+          if unzip -Z1 "$APK" | grep -q '^assets/runtime/rootfs.tar.xz$'; then
+            zip -q -d "$APK" assets/runtime/rootfs.tar.xz
+          fi
+          mkdir -p dist
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign \
+            --ks "$HOME/.android/debug.keystore" \
+            --ks-pass pass:android \
+            --ks-key-alias androiddebugkey \
+            --key-pass pass:android \
+            --out dist/GI99-Android10-ARMv7.apk "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose dist/GI99-Android10-ARMv7.apk
+          sha256sum dist/GI99-Android10-ARMv7.apk > dist/SHA256SUMS.txt
+      - name: Verify APK ABI, omitted payloads, and report size
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK=dist/GI99-Android10-ARMv7.apk
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | tee /tmp/badging.txt
           grep -q "sdkVersion:'29'" /tmp/badging.txt
+          grep -q "native-code: 'armeabi-v7a'" /tmp/badging.txt
           if unzip -Z1 "$APK" | grep -q '^lib/arm64-v8a/'; then
             echo "ARM64 native libraries unexpectedly present in ARMv7 APK" >&2
             exit 1
@@ -55,9 +75,6 @@ jobs:
           echo "APK size breakdown (largest entries):" >> "$GITHUB_STEP_SUMMARY"
           unzip -l "$APK" | sort -k1,1nr | head -20 >> "$GITHUB_STEP_SUMMARY"
           ls -lh "$APK" | tee -a "$GITHUB_STEP_SUMMARY"
-          mkdir -p dist
-          cp "$APK" dist/GI99-Android10-ARMv7.apk
-          sha256sum dist/GI99-Android10-ARMv7.apk > dist/SHA256SUMS.txt
           {
             echo "## GI99 Redmi 9A ARMv7 compatibility build"
             echo "- App label: GI99"
