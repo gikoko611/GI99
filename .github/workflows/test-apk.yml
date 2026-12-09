@@ -1,7 +1,9 @@
-name: Mika Dev APK
+name: GI99 Redmi 9A APK
 
 # Build a dev APK from any branch on demand (Actions › Mika Dev APK › Run workflow).
 on:
+  push:
+    branches: [gi99-redmi9a-armv7-hybrid]
   workflow_dispatch:
 
 permissions:
@@ -13,7 +15,7 @@ concurrency:
 
 jobs:
   apk:
-    name: Build and upload Mika Dev
+    name: Build and upload GI99 ARMv7 hybrid
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -26,29 +28,31 @@ jobs:
           java-version: "17"
       - uses: android-actions/setup-android@v4
         with:
-          packages: "platform-tools platforms;android-36 build-tools;35.0.0"
+          packages: "platform-tools platforms;android-36 build-tools;35.0.0 ndk;28.2.13676358"
       - uses: gradle/actions/setup-gradle@v6
         with:
           cache-provider: basic
+      - name: Build ARMv7 compatibility launchers
+        run: bash tools/android/build-armv7-compat.sh
       - name: Unit tests and independent test APK
-        run: ./gradlew :app:testDebugUnitTest :app:assembleDebug -PdevInstall --stacktrace
+        run: ./gradlew :app:testDebugUnitTest :app:assembleDebug --stacktrace
       - name: Prepare download
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p dist/test-apk
-          task_apk_name="Mika-Dev-${GITHUB_SHA::7}.apk"
+          task_apk_name="GI99-Redmi9A-${GITHUB_SHA::7}.apk"
           cp app/build/outputs/apk/debug/app-debug.apk "dist/test-apk/${task_apk_name}"
           (cd dist/test-apk && sha256sum *.apk > SHA256SUMS.txt)
           {
-            printf '%s\n' '## Mika Dev test APK'
-            printf '%s\n' 'Download the Mika-Dev artifact below, unzip it, and install the APK.'
-            printf '%s\n' 'Package: com.wangzan101.mika.dev. It installs alongside Mika; configure its model and phone permissions separately.'
+            printf '%s\n' '## GI99 ARMv7 hybrid test APK'
+            printf '%s\n' 'Download the GI99-Redmi9A artifact below, unzip it, and install the APK.'
+            printf '%s\n' 'App label: GI99. Package: com.wangzan101.mika. Configure model providers and phone permissions after installation.'
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Upload test APK
         uses: actions/upload-artifact@v7
         with:
-          name: Mika-Dev-${{ github.sha }}
+          name: GI99-Redmi9A-${{ github.sha }}
           path: dist/test-apk/
           if-no-files-found: error
           retention-days: 14
@@ -57,7 +61,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: Mika-Dev-test-results-${{ github.sha }}
+          name: GI99-Redmi9A-test-results-${{ github.sha }}
           path: |
             app/build/test-results/testDebugUnitTest/
             app/build/reports/tests/testDebugUnitTest/
