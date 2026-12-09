@@ -33,7 +33,7 @@ jobs:
       - name: Build ARMv7 compatibility launchers
         run: bash tools/android/build-armv7-compat.sh
       - name: Unit tests and independent test APK
-        run: ./gradlew :app:testDebugUnitTest :app:assembleDebug -PdevInstall --stacktrace
+        run: ./gradlew :app:testDebugUnitTest :app:assembleDebug --stacktrace
       - name: Prepare download
         shell: bash
         run: |
@@ -45,7 +45,7 @@ jobs:
           {
             printf '%s\n' '## GI99 ARMv7 hybrid test APK'
             printf '%s\n' 'Download the GI99-Redmi9A artifact below, unzip it, and install the APK.'
-            printf '%s\n' 'App label: GI99. The package retains the upstream application ID with the dev suffix; configure model providers and phone permissions after installation.'
+            printf '%s\n' 'App label: GI99. Package: com.wangzan101.mika. Configure model providers and phone permissions after installation.'
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Upload test APK
         uses: actions/upload-artifact@v7
