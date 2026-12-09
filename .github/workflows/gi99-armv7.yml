@@ -1,0 +1,62 @@
+name: GI99 Redmi 9A ARMv7 APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gi99-armv7-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  armv7:
+    name: Build Android 10 ARMv7 compatibility APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-36 build-tools;35.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Run unit tests and build ARMv7 APK
+        run: ./gradlew :app:testDebugUnitTest :app:assembleDebug -ParmV7Compat=true --stacktrace
+      - name: Verify APK ABI and Android minimum version
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          aapt dump badging "$APK" | tee /tmp/badging.txt
+          grep -q "sdkVersion:'29'" /tmp/badging.txt
+          if unzip -Z1 "$APK" | grep -q '^lib/arm64-v8a/'; then
+            echo "ARM64 native libraries unexpectedly present in ARMv7 APK" >&2
+            exit 1
+          fi
+          mkdir -p dist
+          cp "$APK" dist/GI99-Android10-ARMv7.apk
+          sha256sum dist/GI99-Android10-ARMv7.apk > dist/SHA256SUMS.txt
+          {
+            echo "## GI99 Redmi 9A ARMv7 compatibility build"
+            echo "- App label: GI99"
+            echo "- Minimum Android: 10 (API 29)"
+            echo "- ABI target: armeabi-v7a"
+            echo "- ARM64-only Linux sandbox and offline speech native runtime are not included."
+            echo "- Cloud AI, model/API settings, app UI and non-native features are retained, subject to device/API permissions."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GI99-Android10-ARMv7
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
